@@ -21,7 +21,11 @@ if (fs.existsSync(envFile)) {
 }
 
 const port = Number(process.env.PORT || 3000);
-const host = process.env.HOST || '127.0.0.1';
+const envHost = process.env.HOST;
+const isProd = process.env.NODE_ENV === 'production';
+const host = isProd && (!envHost || envHost === '127.0.0.1' || envHost === 'localhost')
+  ? '0.0.0.0'
+  : (envHost || '127.0.0.1');
 
 const contentTypes = {
   '.html': 'text/html; charset=utf-8',
