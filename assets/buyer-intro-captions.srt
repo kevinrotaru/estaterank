@@ -1,0 +1,31 @@
+1
+00:00:00,000 --> 00:00:08,000
+Buyer Workflow: find the right home faster.
+
+2
+00:00:08,000 --> 00:00:16,000
+Set your city, budget, lifestyle, and priorities.
+
+3
+00:00:16,000 --> 00:00:24,000
+EstateRank ranks properties that fit your real goals.
+
+4
+00:00:24,000 --> 00:00:32,000
+See listing pins and your key locations on the map.
+
+5
+00:00:32,000 --> 00:00:40,000
+Phase 1: Understand real monthly ownership or rent cost.
+
+6
+00:00:40,000 --> 00:00:48,000
+Phase 2: Build smarter offers with strategy.
+
+7
+00:00:48,000 --> 00:00:56,000
+Phase 3: Compare, decide, and move forward clearly.
+
+8
+00:00:56,000 --> 00:01:00,000
+EstateRank for Buyers: smarter search, better outcomes.

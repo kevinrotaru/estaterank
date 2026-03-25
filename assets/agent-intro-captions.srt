@@ -1,0 +1,31 @@
+1
+00:00:00,000 --> 00:00:08,000
+Agent Workflow: onboard buyers fast and professionally.
+
+2
+00:00:08,000 --> 00:00:16,000
+Create account, invite buyer, launch intelligent survey.
+
+3
+00:00:16,000 --> 00:00:24,000
+EstateRank transforms responses into ranked live listings.
+
+4
+00:00:24,000 --> 00:00:32,000
+Use map intelligence to explain location tradeoffs.
+
+5
+00:00:32,000 --> 00:00:40,000
+Phase 1: Financial clarity for confident advising.
+
+6
+00:00:40,000 --> 00:00:48,000
+Phase 2: Negotiation strategy and acceptance signals.
+
+7
+00:00:48,000 --> 00:00:56,000
+Phase 3: Decision execution for tours and offers.
+
+8
+00:00:56,000 --> 00:01:00,000
+EstateRank for Agents: close faster with confidence.

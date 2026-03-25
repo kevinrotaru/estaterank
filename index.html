@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EstateRank</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Sora:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+    <div class="grid-overlay"></div>
+
+    <header class="hero hidden" id="app-hero">
+      <div class="hero-grid">
+        <div>
+          <p class="eyebrow">Real Estate Match Intelligence</p>
+          <h1>EstateRank</h1>
+          <p class="hero-text">
+            AI-ranked listings, offer automation, and buyer-agent collaboration in one command center.
+          </p>
+          <div class="hero-actions">
+            <span class="chip">Live match scoring</span>
+            <span class="chip">Contract-ready offers</span>
+            <span class="chip">Real-time map intel</span>
+          </div>
+        </div>
+        <div class="hero-card">
+          <p class="eyebrow">Offer Engine</p>
+          <h3>Build a compliant offer packet in minutes.</h3>
+          <p class="hero-text">Auto-fill terms, buyer details, and timelines, then export a shareable contract bundle.</p>
+          <div class="hero-kpis">
+            <div class="kpi">
+              <strong>1-click</strong>
+              <span>offer builder</span>
+            </div>
+            <div class="kpi">
+              <strong>3-step</strong>
+              <span>decision flow</span>
+            </div>
+            <div class="kpi">
+              <strong>24/7</strong>
+              <span>buyer access</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container hidden" id="app-shell">
+      <div class="shell-nav">
+        <button type="button" class="btn btn-ghost" id="back-to-home-btn">Back to Home</button>
+      </div>
+      <section class="panel">
+        <div class="tabs" role="tablist" aria-label="Role selection">
+          <button class="tab is-active" data-tab="agent" role="tab" aria-selected="true">Agent</button>
+          <button class="tab" data-tab="buyer" role="tab" aria-selected="false">Buyer</button>
+        </div>
+
+        <div id="agent-view" class="tab-panel is-active" role="tabpanel">
+          <div class="panel-head">
+            <h2>Agent Workspace</h2>
+            <span class="badge" id="agent-status">Not set up</span>
+          </div>
+
+          <form id="agent-form" class="grid-form">
+            <label>
+              Full name
+              <input type="text" name="name" placeholder="Avery Parker" required />
+            </label>
+            <label>
+              Brokerage
+              <input type="text" name="brokerage" placeholder="Oakline Realty" required />
+            </label>
+            <label>
+              Email
+              <input type="email" name="email" placeholder="agent@brokerage.com" required />
+            </label>
+            <label>
+              Password
+              <input type="password" name="password" placeholder="Create password" required />
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Create Agent Account</button>
+              <button type="button" class="btn btn-secondary" id="agent-login-btn">Returning user login</button>
+            </div>
+          </form>
+
+          <div class="divider"></div>
+
+          <div class="panel-head">
+            <h2>Send Buyer Survey Invite</h2>
+            <span class="badge" id="invite-status">No invite sent</span>
+          </div>
+          <form id="invite-form" class="grid-form">
+            <label>
+              Buyer email
+              <input type="email" id="buyer-email" placeholder="buyer@email.com" required />
+            </label>
+            <label>
+              Buyer phone
+              <input type="tel" id="buyer-phone" placeholder="+1 555 123 4567" required />
+            </label>
+            <button type="submit" class="btn btn-secondary">Send Email + Text Invite</button>
+          </form>
+          <p class="hint" id="invite-hint">Set up the agent account first.</p>
+        </div>
+
+        <div id="buyer-view" class="tab-panel" role="tabpanel">
+          <div class="panel-head">
+            <h2>Buyer Workspace</h2>
+            <span class="badge" id="buyer-status">Not set up</span>
+          </div>
+
+          <form id="buyer-form" class="grid-form">
+            <label>
+              Full name
+              <input type="text" name="name" placeholder="Jordan Lee" required />
+            </label>
+            <label>
+              Email
+              <input type="email" name="email" placeholder="buyer@email.com" required />
+            </label>
+            <label>
+              Invite code (optional)
+              <input type="text" name="inviteCode" placeholder="ESTATERANK-XXXX" />
+            </label>
+            <label>
+              Password
+              <input type="password" name="password" placeholder="Create password" required />
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Create Buyer Account</button>
+              <button type="button" class="btn btn-secondary" id="buyer-login-btn">Returning user login</button>
+            </div>
+          </form>
+
+          <div id="survey-locked" class="empty-state">Create your buyer account to unlock the survey.</div>
+
+          <section class="panel section-panel hidden" id="survey-panel">
+            <div class="panel-head">
+              <h2>Dream Home Survey</h2>
+              <span class="badge" id="survey-status">Not started</span>
+            </div>
+            <form id="survey-form" class="survey"></form>
+          </section>
+
+          <section class="panel section-panel hidden" id="results-panel">
+            <div class="results-grid">
+              <div class="results-column">
+                <div class="section-block">
+                  <div class="panel-head">
+                    <h2>AI Ranked Matches</h2>
+                    <span class="badge" id="results-status">No matches yet</span>
+                  </div>
+                  <div id="results-empty" class="empty-state">
+                    Complete the survey to generate top 5-10 active listing links.
+                  </div>
+                  <div id="results-map" class="map-panel hidden"></div>
+                  <div id="results" class="results hidden"></div>
+                  <div class="survey-actions">
+                    <button type="button" class="btn btn-primary hidden" id="save-listings-btn">Save Listings</button>
+                  </div>
+                </div>
+              </div>
+              <div class="results-column">
+                <div class="section-block">
+                  <div class="panel-head">
+                    <h2>Saved Search History</h2>
+                    <span class="badge" id="history-status">No saved runs</span>
+                  </div>
+                  <div class="history-actions">
+                    <button type="button" class="btn btn-secondary" id="clear-history-btn">Clear Search History</button>
+                  </div>
+                  <div id="history-empty" class="empty-state">Complete at least one survey to save a run for agent follow-up.</div>
+                  <div id="history-list" class="history-list hidden"></div>
+                </div>
+                <section class="section-block hidden" id="offers-panel">
+                  <div class="panel-head">
+                    <h2>Offer Tracker</h2>
+                    <span class="badge" id="offers-status">No offers yet</span>
+                  </div>
+                  <div id="offers-empty" class="empty-state">Submit an offer to generate a contract-ready package.</div>
+                  <div id="offers-list" class="offers-list hidden"></div>
+                </section>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel section-panel hidden" id="saved-view-panel">
+            <div class="panel-head">
+              <h2>Saved Search Details</h2>
+              <button type="button" class="btn btn-secondary" id="back-to-results-btn">Back to Matches</button>
+            </div>
+            <p class="hint" id="saved-view-meta"></p>
+            <div id="saved-map" class="map-panel hidden"></div>
+            <div id="saved-view-list" class="results"></div>
+          </section>
+
+        </div>
+      </section>
+    </main>
+
+    <section class="landing" id="landing-screen">
+      <div class="landing-shell">
+        <div class="landing-card">
+          <p class="eyebrow">EstateRank Platform</p>
+          <h1>Find Better Homes Faster</h1>
+          <p class="hero-text">AI matching, offer automation, and buyer-agent collaboration in one polished workflow.</p>
+          <div class="landing-stats">
+            <div class="stat-chip"><strong>5-10</strong><span>ranked matches per run</span></div>
+            <div class="stat-chip"><strong>Offer Kit</strong><span>contract packet auto-build</span></div>
+          </div>
+          <div class="landing-grid">
+            <article class="landing-feature">
+              <h3>Precision Match Engine</h3>
+              <p>State + city + lifestyle targets + budget + structure filters, all layered with live listings.</p>
+            </article>
+            <article class="landing-feature">
+              <h3>Negotiation Intelligence</h3>
+              <p>Offer band guidance, acceptance probability, and decision signals based on market-fit scoring.</p>
+            </article>
+            <article class="landing-feature">
+              <h3>Offer Automation</h3>
+              <p>Capture terms, generate a contract-ready offer packet, and share with your agent.</p>
+            </article>
+          </div>
+          <div class="landing-actions">
+            <button type="button" class="btn btn-secondary" id="landing-agent-btn">Agent Workspace</button>
+            <button type="button" class="btn btn-primary" id="landing-buyer-btn">Buyer Workspace</button>
+          </div>
+        </div>
+        <div class="landing-details">
+          <article class="detail-card">
+            <h3>What EstateRank Is</h3>
+            <p>EstateRank is a buyer intent engine that turns survey answers into ranked opportunities, negotiation guidance, and a ready-to-share offer packet.</p>
+            <p>It replaces spreadsheets and scattered links with one command center for buyers and agents.</p>
+          </article>
+          <article class="detail-card">
+            <h3>How It Works</h3>
+            <ol class="detail-steps">
+              <li>Capture buyer goals, budget, location anchors, and must‑have features.</li>
+              <li>Score and rank listings with market fit, affordability, and proximity signals.</li>
+              <li>Generate an offer packet with terms, dates, and contingencies ready for agent review.</li>
+            </ol>
+          </article>
+          <article class="detail-card">
+            <h3>Offer Automation</h3>
+            <ul class="detail-list">
+              <li>Auto‑fill buyer + property details.</li>
+              <li>Recommend an offer band and timeline.</li>
+              <li>Export a contract‑ready packet for agent review.</li>
+            </ul>
+          </article>
+          <article class="detail-card">
+            <h3>For Agents & Buyers</h3>
+            <ul class="detail-list">
+              <li>Buyer: clear next steps, ranked options, faster decisions.</li>
+              <li>Agent: clean intake, offer‑ready files, less back‑and‑forth.</li>
+              <li>Both: shared visibility into goals and status.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="intro-modal hidden" id="intro-modal">
+      <div class="intro-card">
+        <div class="panel-head">
+          <h2 id="intro-title">EstateRank Role Overview</h2>
+        </div>
+        <p class="hint" id="intro-caption">
+          EstateRank unifies buyer goals, location priorities, and real listing intelligence into one decision-ready platform.
+        </p>
+        <div class="survey-actions">
+          <button type="button" class="btn btn-ghost" id="intro-back-btn">Back to Home</button>
+          <button type="button" class="btn btn-primary" id="continue-after-intro-btn">Continue to EstateRank</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="role-screen hidden" id="role-screen">
+      <div class="role-card">
+        <h2>Choose Your Workspace</h2>
+        <p class="hint">Start in the role you are signing in as. You can switch tabs anytime after entering.</p>
+        <div class="role-actions">
+          <button type="button" class="btn btn-primary" id="enter-agent-btn">Agent</button>
+          <button type="button" class="btn btn-secondary" id="enter-buyer-btn">Buyer</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="offer-modal hidden" id="offer-modal" aria-hidden="true">
+      <div class="offer-card">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Offer Builder</p>
+            <h2>Build an Offer Package</h2>
+          </div>
+          <button type="button" class="btn btn-ghost" id="close-offer-btn">Close</button>
+        </div>
+        <p class="hint" id="offer-property"></p>
+        <div class="offer-insights">
+          <div class="insight">
+            <span class="insight-label">Acceptance probability</span>
+            <strong id="offer-acceptance">--%</strong>
+          </div>
+          <div class="insight">
+            <span class="insight-label">How to improve</span>
+            <p id="offer-improve">Provide stronger terms, faster close, or higher earnest money to improve odds.</p>
+          </div>
+        </div>
+        <form id="offer-form" class="offer-form">
+          <div class="offer-grid">
+            <label>
+              Offer price (USD)
+              <input type="number" name="offerPrice" min="0" required />
+            </label>
+            <label>
+              Earnest money (USD)
+              <input type="number" name="earnestMoney" min="0" required />
+            </label>
+            <label>
+              Down payment (USD)
+              <input type="number" name="downPayment" min="0" />
+            </label>
+            <label>
+              Financing type
+              <select name="financingType" required>
+                <option value="">Select</option>
+                <option>Cash</option>
+                <option>Conventional Loan</option>
+                <option>FHA Loan</option>
+                <option>VA Loan</option>
+                <option>Jumbo Loan</option>
+                <option>Other</option>
+              </select>
+            </label>
+            <label>
+              Closing date
+              <input type="date" name="closingDate" required />
+            </label>
+            <label>
+              Offer expiration
+              <input type="date" name="expirationDate" required />
+            </label>
+            <label>
+              Inspection period (days)
+              <input type="number" name="inspectionDays" min="0" max="30" required />
+            </label>
+            <label>
+              Seller credits (USD)
+              <input type="number" name="sellerCredits" min="0" />
+            </label>
+          </div>
+          <div class="offer-inline">
+            <label class="check-pill">
+              <input type="checkbox" name="contingencyInspection" checked />
+              Inspection contingency
+            </label>
+            <label class="check-pill">
+              <input type="checkbox" name="contingencyAppraisal" checked />
+              Appraisal contingency
+            </label>
+            <label class="check-pill">
+              <input type="checkbox" name="contingencyFinancing" checked />
+              Financing contingency
+            </label>
+          </div>
+          <div class="offer-recipient">
+            <label>
+              Recipient name
+              <input type="text" name="recipientName" placeholder="Listing agent or seller rep" />
+            </label>
+            <label>
+              Recipient email
+              <input type="email" name="recipientEmail" placeholder="agent@listing.com" />
+            </label>
+            <label class="check-pill">
+              <input type="checkbox" name="ccAgent" checked />
+              CC my agent
+            </label>
+          </div>
+          <label class="full">
+            Buyer notes to agent/seller
+            <textarea name="buyerNotes" placeholder="Add any special terms, timing constraints, or personal notes."></textarea>
+          </label>
+          <div class="offer-actions">
+            <div class="offer-meta" id="offer-recommendation"></div>
+            <button type="submit" class="btn btn-primary">Generate Offer Package</button>
+          </div>
+          <p class="legal-note">Offer packets are drafts and should be reviewed by a licensed real estate professional before submission.</p>
+        </form>
+        <div class="offer-result hidden" id="offer-result"></div>
+      </div>
+    </section>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

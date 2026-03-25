@@ -1,0 +1,5 @@
+
+.env
+
+assets/*.mp4
+.DS_Store
